@@ -7,14 +7,14 @@ part: on-demand/dev-and-test
 source: myerwang/ProdAI agent/AGENTS.md @ tag agents-baseline-20261028 (commit f301b766)
 language: en (operational)
 status: stable
-last_reviewed: 2026-10-28
+last_reviewed: 2026-12-12
 ---
 
 # Development and testing: managed-first selection, staged development, production-grade delivery, plan coherence
 
-**Read when:** Read before writing or changing code (new feature, refactor, larger change), before building any capability that has a managed/standard solution (§4), and whenever a plan or spec is being revised (§14). Re-read when such an action first appears mid-task.
+**Read when:** Read before writing or changing code (new feature, refactor, larger change), before building any capability that has a managed/standard solution (§4), and whenever a plan or spec is being revised (§14). Read once when triggered, including mid-task; reuse unchanged reads.
 **Covers source sections:** §4, §8, §13, §14.
-**Text:** the verified full English translation of the source sections, wording unchanged; only blank-line runs and `---` separators were compacted. Section numbers (§) are the source numbers and are cited by the entry and the other files.
+**Text:** local operational revision based on the cited baseline. Section numbers (§) are the source numbers and are cited by the entry and the other files.
 **Entry:** `../AGENTS.md` (always loaded; this file is read on the triggers above).
 
 ## 4. Prefer standard/managed solutions (a prerequisite to selection)
@@ -61,50 +61,22 @@ last_reviewed: 2026-10-28
 3. **§4 self-checks belong in design, not post-build hindsight.** When work is nearly closed / finishing / verified, a thought such as "we could actually switch to managed X" means stop the aside immediately and archive it as a default for the next greenfield project. **Do not interrupt the work already brought to closure.**
 4. Anti-pattern self-talk (**stop immediately when it appears**): "a more standard approach would be...but requires rewriting"; "incidentally, we could switch to..."; "if starting over I would use...". These belong **before selection**, not **at closure**.
 
-## 8. Staged development: structure → skeletons → one module at a time
+## 8. Plan once, implement verified units
 
 ### 8.1 Scope
-- **Applies to** new features, module refactoring and substantial code changes.
-- **Does not apply to** small fixes, configuration adjustments or simple questions: finish with the **minimum necessary change**, without the three stages.
-- For in-scope changes, **prepare the complete plan before acting**—requirements understanding, architecture/file structure, implementation order and impact—and obtain the user’s confirmation. Only then enter stage one (the reporting rule is permitted stopping case 1 in §9.2).
+Small fixes, simple config and questions use targeted checks, not a ceremony. For features, module refactors and substantial work, first establish requirements, architecture/files, sequence, tests and impact. Confirm the plan once: explicit approval of that same plan remains valid; do not repeat a gate on resume absent material change. A changed direction or boundary needs confirmation. Other approvals stay independent.
 
-### 8.2 Stage one: architecture and file structure
-- Before implementation, understand the existing source structure and plan the final required code-file structure.
-- For a new feature or refactor, the required directories and code files should be created first.
-- **This stage permits only directory and code-file creation, with no business logic.**
-- Comment conventions:
-  - If the project has unified comment conventions, follow them.
-  - Otherwise, each new code file should have a **file-header comment** explaining:
-    1. The file’s responsibility.
-    2. Its relationships to other modules.
-    3. Its current development status: `未开始 / 骨架完成 / 开发中 / 已完成`.
-- **Source-file header comments are the authority for development status**. Do not maintain a separate global status document; coordinate with §8.6.
+### 8.2 Structure
+Inspect the existing architecture (§13.2) and define ownership before implementation. Follow project conventions for status and comments; do not duplicate the project's source of truth.
 
-### 8.3 Stage two: code skeletons
-- Create all required code files before building the complete skeleton.
-- The skeleton should include the required classes, interfaces, types, configuration, public APIs, methods and module dependencies.
-- At the skeleton stage, methods contain **only signatures, parameters, return values and necessary comments**; bodies are empty or contain only TODO.
-- **No business logic may be implemented before all related file and method skeletons are complete.**
-- As development advances, update the development status in file-header comments at the same time.
+### 8.3 Interfaces
+Define data, dependencies, contracts and failure paths first. Existing interfaces, tests or a concise plan can serve as the skeleton; empty placeholder files or interim TODOs are not required.
 
-### 8.4 Stage three: business implementation
-- **Implement only one complete module at a time.**
-- Finish a module and **verify that it integrates correctly** before implementing the next.
-- Necessary refactoring is allowed during implementation, but **must not break existing business flows, core functions or external behavior**.
-- On module completion, **immediately update** its file-header development status.
+### 8.4 Implementation
+Complete and integrate one verifiable unit at a time, then proceed without a new user prompt. Verify impacted behavior and preserve existing contracts. Keep the existing ownership/status record current. Coordinate disjoint project lanes under §18.2, never parallelize by default.
 
-### 8.5 Self-check anti-patterns: immediately stop and recheck this section when any appears
-- “Implement this function first; sort out the structure later”.
-- Business logic before the skeletons are complete.
-- Implementing several modules simultaneously.
-- File-header development status inconsistent with actual progress.
-- Opportunistically creating README / summary.md / PLAN.md as a record; see §8.6.
-
-### 8.6 No extra documentation: applies only during development
-- During development, **do not create, modify or maintain explanatory documentation unsolicited**: no opportunistic README, design documents, development plans, migration documents, summary reports or global status documents such as summary.md / PLAN.md.
-- **Do not use documentation as the source of development status, design decisions or task records**; development status belongs in the file headers under §8.2. Put necessary explanations **in source comments first**, and keep comments synchronized with code.
-- Exempt from this rule: ① documentation the user explicitly requests; ② records required by the rule system itself, such as §2.1’s fixed project records and §0.3/§1.2 recovery plans/deployment instructions—this rule must not be used to skip them; ③ documentation required by project rules or an active skill/workflow, such as synchronized multilingual READMEs or a skill requiring documentation during development.
-- **Priority: this is the lowest-priority default**. Project rules and skill/workflow instructions take precedence; follow them in a conflict.
+### 8.5–8.6 Documentation
+No unsolicited extra planning, status or summary files. Put needed explanations near the code. Keep user-, rule- and workflow-required documentation, acceptance evidence and project records current. Do not create duplicate ledgers.
 
 ## 13. Delivery level: production-ready code by default; demo-level implementation is forbidden
 
@@ -173,10 +145,8 @@ Check and state each item in the plan, combined with stage one in §8.2, **witho
 
 - **A plan that only grows is a warning sign**: every integration must answer check 3, "What should be deleted this time?" State "none" explicitly when that is the result; never omit the answer.
 
-### 14.4 Output the complete integrated plan, not an incremental patch
-- After every change, **present the complete plan again**, preserving its structure and unchanged parts, plus **this revision's changes**: what was added / modified / deleted, and why.
-- **Never treat a reply containing only "Addition: ..." as a completed plan update**. The user lacks a current complete view, so the plan has effectively fragmented.
-- A plan is **final output** (§9.1): use plain explanations together with technical terms under §9.3; do not shorten away necessary detail because the change is small.
+### 14.4 One integrated plan
+Keep one coherent plan, replacing obsolete parts. For confirmation, material changes, or when requested, present the updated whole plan and explain additions, modifications and deletions. Otherwise state only material deltas and impact; reference the existing current plan, not a second ledger. Never substitute an append-only patch for the five checks.
 
 ### 14.5 Anti-pattern self-talk: stop immediately on writing it and return to §14.3
 - "Okay, I will add item X to the plan" without the five checks.
@@ -190,4 +160,4 @@ Check and state each item in the plan, combined with stage one in §8.2, **witho
 - **Connects to §8.1 approval before implementation**: this section governs how a proposal evolves before confirmation; §8.1 requires confirmation before implementation.
 - **Does not conflict with §4.7, the one-time selection gate**: §4.7 forbids reopening choices **already settled and implemented**; this section requires whole-plan review for every change **before the plan is finalized**. One prevents reopening at completion, the other prevents patchwork before finalization.
 - **Shares §0.2's principle of correcting course early in development**: this is correction on paper, where it costs least. Neglect it and the correction must happen in code under §0.2.
-- **Does not conflict with §9.2 reporting only at completion**: no intermediate pause is required. Complete the whole-plan review internally and deliver one complete plan to the user.
+- **Does not conflict with §9.2 reporting only at completion**: no intermediate pause is required. Complete the whole-plan review internally and use §14.4 for presentation.

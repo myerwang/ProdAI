@@ -7,14 +7,14 @@ part: on-demand/git-and-collab
 source: myerwang/ProdAI agent/AGENTS.md @ tag agents-baseline-20261028 (commit f301b766)
 language: en (operational)
 status: stable
-last_reviewed: 2026-10-28
+last_reviewed: 2026-12-12
 ---
 
 # Git and collaboration: identity, destructive and outbound operations, workspace sync, branch governance
 
-**Read when:** Read before any commit, push, synchronization, upstream configuration, or tag creation/push; at session start when the workspace is not clean, not on main, has worktrees or lacks main; before the first commit of a new repository or the first push of a public one; before any force push, history rewrite or remote-branch deletion; whenever a branch or worktree must be created or cleaned; when personal information is involved (§3); and before any destructive local operation (§10.1).
+**Read when:** Read before any commit, push, synchronization, upstream configuration, or tag creation/push; on first repository edit when the workspace is not clean, not on main, has other worktrees or lacks main; before the first commit of a new repository or the first push of a public one; before any force push, history rewrite or remote-branch deletion; whenever a branch or worktree must be created or cleaned; when personal information is involved (§3); and before any destructive local operation (§10.1).
 **Covers source sections:** §3, §10, §16, §18.
-**Text:** the verified full English translation of the source sections, wording unchanged; only blank-line runs and `---` separators were compacted. Section numbers (§) are the source numbers and are cited by the entry and the other files.
+**Text:** local operational revision based on the cited baseline. Section numbers (§) are the source numbers and are cited by the entry and the other files.
 **Entry:** `../AGENTS.md` (always loaded; this file is read on the triggers above).
 
 ## 3. Personal and identity information
@@ -23,9 +23,9 @@ last_reviewed: 2026-10-28
 - **Visibility is not permission:** personal information observable in injected context / past conversations / environment variables / git config / configuration files only makes it known. Each use is a separate decision requiring explicit permission; apparent convenience or reasonableness is not permission.
 - **Git author identity must have a clear source:** before a new repository's first commit, ask which author email/name to use. In an existing repository, inspect `git config --local user.email`; reuse a noreply address directly. **If it is not noreply (a real email), stop and ask to replace it with noreply before committing.** Do not reuse it merely because history did so: that violates the first rule, and precedent is not authorization. Never guess. Personal information in a public push is effectively irretrievable.
 - **Always use the hosting platform's noreply Git author address, never a real email.** GitHub uses `<user-id>+<login>@users.noreply.github.com`; get the user ID with `gh api user --jq .id`, never guess. GitLab and other hosts have their own noreply forms. Commit history is **effectively irreversible**, and crawlers index exposed real emails. Noreply correctly attributes commits to the platform account without exposing a deliverable address. This is the **platform's own standard practice**, not a workaround (the same principle as §4).
-- **Apply this equally to public and private repositories; it is mandatory in private repositories too.** Private does not mean safe: a repository may become public, be forked/exported/migrated, and collaborators and the platform already see the complete author. Fixing it later requires rewriting the entire history and force pushing (§10.2), at far greater cost than configuring it correctly initially. **Do not branch on public/private status; always use noreply.**
+- **Noreply applies equally to private and public repositories**; future exports and visibility changes expose history.
 - **Configure authors at repository scope by default** (`git config --local`); **do not change global `~/.gitconfig`**. Different remotes (company GitLab / self-hosted Git) require different authors; global changes spill into other projects.
-- **Configure this before the new repository's first commit**, not "commit now and fix later"; as above, later repair is extremely costly.
+- **Configure before first commit.**
 - **A noreply address is public platform metadata, not personal information under this section.** It may be recorded in the project's `## 账号绑定` (§2.1 / §7.2), meeting both unique-ID binding and the prohibition on versioning real emails.
 - If misuse has occurred, **stop immediately and report what information was used where**. The user decides remediation (deletion / repository recreation / history cleanup).
 
@@ -40,36 +40,38 @@ last_reviewed: 2026-10-28
 - **commit: may run automatically** (local and reversible). Exception: before the **first commit in a new repo**, confirm the author identity under §3.
 - **push: give the user one line of notice, then execute without waiting for a reply** ("Will push to <repo>/<branch>"). This informs the user; it does not request approval, which is how §16 automatic synchronization works. Before a public repo's **first push**, confirm author identity under §3 and verify the account under §7. Before every subsequent push, still perform the identity comparison in §7.4; do not skip that single command.
 - **Force push, rewriting remote history, or deleting remote branches requires explicit user confirmation**; "cleanup" alone does not authorize automatic execution. Reuse an explicitly approved branch list or an approved platform policy to automatically delete source branches after merge, within its original scope, without asking again for every item. Before agent-executed deletion, still verify the target and retention conditions under §18.4; platform automatic deletion remains subject to the approved protection policy.
-- **Creating and pushing a tag also requires notice by default**. Exception: the anchor tag in a §0.3 recovery plan is part of an approved production change; execute it automatically with that change, without a separate confirmation.
+- **Creating and pushing a tag requires notice; pushing also requires explicit confirmation**. Exception: the anchor tag in a §0.3 recovery plan is part of an approved production change; execute it automatically with that change, without a separate confirmation.
 
-## 16. Keep the Git workspace clean: automatically synchronize at fixed checkpoints; write commit messages in Chinese
+## 16. Synchronize scoped work at checkpoints; write commit messages in Chinese
 
-### 16.1 Core principles
-- **A clean workspace means**: no uncommitted changes from this task, the authorized target branch synchronized with its remote, and no unexplained task branches/worktrees left behind (§18). Check `git status` and `git rev-list --left-right --count HEAD...@{u}`: synchronization requires both counts to be 0; checking only ahead commits misses behind commits. If no upstream exists, verify the target before configuring it with `git push -u`. **Do not publish whichever inherited branch happens to be checked out as a new remote branch.** Preserve and report others' uncommitted changes under §16.5.
-- **The workspace must be clean when a session ends.** I cannot know when that will happen—the user may close the window at any time or context may be compacted. Therefore, do not defer all commits until “the end”; proactively synchronize at every §16.2 checkpoint.
-- Reason: local-only changes exist on one machine and in one session's memory. The next session encounters unexplained changes it cannot safely delete or use and must ask the user; the result may be lost work or unfinished work mixed into a later commit.
+Applies to authorized repository changes or explicit sync tasks. Ordinary questions, status checks and local read-only reviews never trigger incidental writes, fetches or synchronization. Before edits check the checkout once; recheck changed evidence and immediately revalidate before index/ref operations. A previously verified unchanged checkpoint needs no empty commit or repeat push.
+
+### 16.1 Clean scoped handoff
+At each §16.2 checkpoint verify this task has no unexplained changes or leftover branches/worktrees and the authorized target is up to date. Check `git status` and `git rev-list --left-right --count HEAD...@{u}`: require both counts 0 for sync. Verify a missing upstream's target before `git push -u`; never publish an inherited branch by default. Preserve unrelated work and report exclusions (§16.5).
 
 ### 16.2 Synchronization checkpoints: act immediately, without waiting for the user
 | Checkpoint | Action |
 |---|---|
-| **Session start** | First verify phase, branch, worktrees, and remote under §18.2; handle inherited work under §16.3. |
-| **A verifiable unit is complete**—a module completed and verified under §8.4, or an independently verified fix | Immediately commit + push. |
+| **Start of repository work** | First verify phase, branch, worktrees, and remote under §18.2; handle inherited work under §16.3. |
+| **A meaningful task/milestone is complete**—a coherent user-facing feature, release, or independently verified fix with its related implementation, checks and docs | Commit + push as one logical unit; not per file/test/screenshot/iteration. |
 | **Before the final report** | Synchronization is mandatory; include commit SHA and branch in `📂 改动明细` (§9.7). |
 | **Before stopping to wait for the user**—the three §9.2 cases, including the 🛑 section | Synchronization is mandatory: the session may end here. |
 
-- Synchronization = `git add <本次改动的文件>` → commit (§16.4) → verify the account under §7.4 → push, immediately after the §10.2 notice. `git add -A` is allowed only after checking `git status` and confirming that it contains no files prohibited from the repository (§16.5).
+- Synchronization = `git add <本次改动的文件>` → commit (§16.4) → verify the account under §7.4 → push, immediately after the §10.2 notice. Never stage the whole checkout; use only explicit, reviewed task paths (§16.5).
 - **The phase determines the destination**: development commits and synchronization go to `main`; production uses the same short-lived branch from §18.3 and merges to trunk only after verification and merge authorization are complete. Do not automatically create wip/backup branches for unfinished work, session endings, or tool defaults.
-- Necessary intermediate commits are allowed during development, but must identify the unfinished scope. If pushing main would trigger an unauthorized deployment/release, retain the local commit and report the blocked external action. **Do not evade this by secretly creating a branch, and do not trigger production deployment without authorization.**
+- Intermediate commits are exceptional: only when needed to preserve unique work through an actual handoff or a separately verifiable milestone. Use short local task notes for routine iterations instead; do not create empty or fragmented commits. If pushing main would trigger an unauthorized deployment/release, retain the local commit and report the blocked external action. **Do not evade this by secretly creating a branch, and do not trigger production deployment without authorization.**
 - Follow project requirements for user-led push; still commit this task's locally committable changes. Account, identity, sensitive-content, and other-workspace protections outrank cleanliness. Never violate §§3, 7, 10, or 16.5 to satisfy synchronization.
 
 ### 16.3 Inherited work found at session start
-1. **Inspect before acting** (§10.1): review `git status` and `git diff` file by file.
-2. Credentials, personal information, business information, or files clearly unsuitable for the repository → **do not commit**; report them in the first reply and await the user's decision in the 🛑 section.
+1. **Inspect before acting** (§10.1): classify every status path. Inspect diffs for overlap, dependencies, inherited work, unknown ownership and each candidate for sync. Do not read unrelated private content; explicitly disjoint work stays untouched. If uncertain, hold affected paths.
+2. Exclude credentials, private information, protected business data and unsuitable artifacts. Report safely, never print secrets. Ask only for necessary decisions. Preserve unrelated work and continue safe independent steps.
 3. Leave others' unfinished work under §16.5 untouched. Confirmed takeover work among the remaining inherited changes goes in a **separate** commit, such as `chore: 整理上次会话遗留的未提交改动`, never mixed with this task's changes. If inherited development work is on a non-main branch, first converge under §18.2; do not publish that branch directly.
-4. If the authorized target branch is locally ahead, push after §7.4 verification. If behind, fast-forward only with a clean workspace. If diverged, inspect and integrate the actual differences; no force push, hard reset, or automatic new branch.
-5. State the result in one line in the first reply, for example: “发现上次遗留 N 个文件，已作为独立 commit <sha> 推送”.
+4. Review the entire outgoing range, not only the last commit. If locally ahead, push only if all outgoing commits and the target are authorized, after §7.4 verification. Otherwise coordinate and hold that push. If behind, fast-forward only with a clean workspace. If diverged, inspect and integrate the actual differences; no force push, hard reset, or automatic new branch.
+5. Summarize any affected inherited work once, including a separate takeover commit if applicable.
 
 ### 16.4 Commit messages: Chinese
+
+- Prefer coherent semantic records: one completed task or meaningful milestone, with the reason, tested behavior and outcome. For large repositories, a requested history consolidation should target roughly 10–15 meaningful release/architecture/feature milestones, not thousands of micro-checkpoints. First extract a milestone map with source/release anchors and dependencies; prove current code/assets/required historical provenance remain recoverable. Never rewrite shared history, force-push, or remove existing refs merely to reach a number; separate exact authorization and migration of dependent SHA references are required. Git object data from large historical binaries needs separate verified retention/retirement, not merely fewer commit messages.
 - **Both subject and body must be Chinese**. English type prefixes such as `feat:` / `fix:` / `docs:` / `chore:` / `refactor:`, including an optional `(范围)`, may remain for tooling; **everything after the colon must be Chinese**. Example: `docs(agent): 新增 §16 git 自动同步规则，commit 一律中文`.
 - The one-line subject explains what changed; the body explains why and the impact. Split unrelated changes into separate commits.
 - Preserve English trailers required by tools/platforms, such as `Co-Authored-By:`, unchanged; they are not a violation.
@@ -78,23 +80,11 @@ last_reviewed: 2026-10-28
 ### 16.5 Never automatically synchronize these contents; inspect each `git status` entry before synchronization
 - Credentials / tokens / private keys / `.env` (§§1, 3, 7); the user's real personal information (§3);
 - Business-project content entering a knowledge-repository project—an absolute prohibition in the project rules;
-- Clearly local artifacts: build outputs, caches, IDE configuration, `.DS_Store`. Put them in `.gitignore`, not the repository;
+- Clearly local artifacts: build outputs, caches, generated alternatives, raw browser traces/screenshots, duplicated evidence, IDE configuration, `.DS_Store`. Keep current actual source/asset/compact receipt only. Ordinary Git blobs of 5 MiB or larger are prohibited, including required large assets: store their canonical bytes in approved project asset storage or verified Git LFS with a retrieval/hash manifest; commit only the pointer or manifest. Run the project staged-blob guard before every commit. Existing oversized history requires explicit milestone compaction and asset migration, not silent deletion. Put transient files in scratch/.gitignore, not Git;
 - Files the user has partially edited that are outside this task (§10.1, content not created by me): leave them untouched and report them. If any category above is found, exclude that file, synchronize the rest normally, and name the exclusion in the report.
 
-### 16.6 Self-check keywords: immediately reread this section when writing or seeing them
-- “commit everything together at the end” / “push after everything is finished”;
-- “commit locally for now; push when the user asks” when neither the user nor project rules require this;
-- “the change is too small for a separate commit”;
-- Starting work directly despite a dirty `git status` at session start;
-- A final report without a commit SHA.
-
-### 16.7 Relationship to existing safeguards
-- **§10.2, push notice**: automatic push here means execution immediately after notice; force push and other high-risk actions still need user confirmation under §10.2.
-- **§7, account verification**: perform §7.4 before every push. Automation is no exemption.
-- **§3, personal information**: the author email must already be a noreply address; otherwise handle it under §3 before committing.
-- **§0.3, production**: the production anchor-tag process is unchanged. This section prevents dirty handoffs; it does not change the pace of production changes.
-
-> **Current user clarification C20261028-COST:** The usage/allowance/volume gates concern billing consumption of external paid services. They are not a model-token budget and must not be applied to ordinary conversation or development token consumption. Do not turn §17’s 1%/10% into a blanket token limit. Independent external paid API/model approval, new billing-point, subscription, quota, retry and automation safeguards remain in force.
+### 16.6–16.7 Guardrails
+Do not defer completed meaningful milestones, ignore a dirty tree or omit sync results. Never bypass noreply identity (§3), effective-account checks (§7.4), notice/approval (§10.2), production recovery (§0.3) or billing (§1/17; ordinary development tokens are not metered operations).
 
 ## 18. Branch governance: development uses only main; exception branches require an exit path
 
@@ -115,7 +105,8 @@ last_reviewed: 2026-10-28
 2. Check the remote URL against the project's declaration. After account verification, update branch references with `git fetch --prune origin`, then compare local and remote branches. This removes vanished **remote-tracking references**, not actual remote branches; do not add `--prune-tags`. For a non-origin remote, use the project's declared name rather than guessing a default. Estimate large-repository transfer volume under §17.
 3. In development, if already on main with a usable workspace, continue directly. On a non-main branch or detached HEAD, first inspect unique commits and the workspace. If there is no unique work and main has no other writer, switch to main. If unique work exists, preserve it recoverably first, then integrate only this task's authorized, verified content. Preserve and report unknown-origin or out-of-scope changes once; do not automatically merge/cherry-pick them.
 4. If the existing default branch is not main, or local main is absent, first check whether the remote has main; if so, make local main track it. If main is absent from the entire repository, inspect CI, the default branch, protection rules, and deployment dependencies before migration, and present a concrete migration plan. Initialize new repositories as main directly. Do not arbitrarily create an unrelated main, change the remote default branch without authorization, or continue development on the old branch.
-5. **One writer on main**: if another task/user is editing the checkout containing main, coordinate or wait serially. Do not seize the branch, overwrite the workspace, or bypass occupancy with forced worktree options. Read-only analysis may continue. Until a subagent finishes its assigned files, the parent and other tasks must not write them concurrently.
+5. **One writer on main by default.** A project explicitly permitting disjoint lanes may coordinate nonoverlapping owners in the original checkout. Respect its unit of ownership (one session per owned scope); shared registries, outputs, generated files and overlapping paths require an identified owner. No blanket wait for unrelated changes. If ownership or isolation is uncertain, pause only affected writes. No forced worktree, overwrite, stash of others or implicit permission for parallel agents.
+6. Serialize all index/ref operations and pushes. Recheck HEAD, branch, paths, staged content, outgoing commits and ownership inside that window. Use explicit owned pathspecs only; no mixed-content file, mass staging or incidental publication. Preserve unrelated staging and edits; never reset/switch/merge under another writer. If relevant inputs changed, revalidate or pause before integrating. Verify commit paths, staged state and remote sync afterward.
 
 ### 18.3 Exception branches: define how they end before creating them
 - In development, a branch is allowed only when the user explicitly requests isolation. Protection rules rejecting direct push, task complexity, fear of breaking things, and a tool's default worktree creation do not automatically grant an exception. Report the actual platform limitation and let the user decide whether to change strategy or approve this exception.

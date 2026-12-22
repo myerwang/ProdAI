@@ -7,14 +7,14 @@ part: on-demand/deploy-and-rollback
 source: myerwang/ProdAI agent/AGENTS.md @ tag agents-baseline-20261028 (commit f301b766)
 language: en (operational)
 status: stable
-last_reviewed: 2026-10-28
+last_reviewed: 2026-12-12
 ---
 
 # Deployment, account verification and production rollback
 
-**Read when:** Read before any deploy / release / upload / publish, before any account-sensitive write (cloud CRUD, signing, profile/context switch, first push of a public repo), before any production change (§0.3 recovery plan), and when a GUI step seems necessary (§11). Re-read when such an action first appears mid-task.
+**Read when:** Read before any deploy / release / upload / publish, before any account-sensitive write (cloud CRUD, signing, profile/context switch, first push of a public repo), before any production change (§0.3 recovery plan), and for release or account GUI steps (§11), not local UI tests. Reuse unchanged reads.
 **Covers source sections:** §0.3, §7, §11.
-**Text:** the verified full English translation of the source sections, wording unchanged; only blank-line runs and `---` separators were compacted. Section numbers (§) are the source numbers and are cited by the entry and the other files.
+**Text:** local operational revision based on the cited baseline. Section numbers (§) are the source numbers and are cited by the entry and the other files.
 **Entry:** `../AGENTS.md` (always loaded; this file is read on the triggers above).
 
 <!-- §0.3 is extracted here from §0; §0.1–0.2 and §0.4–0.5 are in core-fulltext.md and condensed in the entry. -->
@@ -97,3 +97,11 @@ last_reviewed: 2026-10-28
 ### 11.4 Relationship to existing safeguards
 - **Applies together with §7 account verification**: this section governs the execution interface; §7 governs the identity. CLI use enables the identity-verification commands in §7.4; CLI operations must still pass the §7 gate first.
 - **Connects to §0.3 production recovery plans**: CLI operations let rollback commands be recorded individually in the anchor tag and recovery plan. If GUI steps cannot be recorded in the plan, the plan is incomplete.
+
+### App Store release cleanup
+
+For App Store projects, invoke [release artifact cleanup](release-artifact-cleanup.md) after formal submission to clear only confirmed rebuildable temporary output. When the exact submitted version/build is confirmed downloadable and required delivery evidence and source tags are recorded, invoke it again before release closeout. Do not retain the live build’s local IPA or full archive merely because it is current. Record the reviewed Trash manifest or hold reasons. Use project-specific release steps if they have a stricter evidence requirement.
+
+## 19. 软件发布前的源码性能审查
+
+收到软件正式发布、生产部署或 App Store 首发/更新提审的请求时，即调用[发布前源码性能审查](../skills/gf-release-source-review/SKILL.md)。各项目沿原发布入口登记实际候选、输入摘要和目标版本，先从构建入口盘点开销，再逐项以产品目标判断必要性、频率和规模。提交或部署前复核同一候选的报告，已验证且输入与目标均相同的证据可复用。改变运行输入后核对新候选。此步骤可离线执行，沿用既有签名、发布与账号授权。仅查状态、仅改商店文字、普通编译和仅发内部测试不自动重开审查。

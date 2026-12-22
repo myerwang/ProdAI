@@ -22,9 +22,11 @@ last_reviewed: 2026-10-28
 | `agent/on-demand/deploy-and-rollback.md` | deploy/release/upload/publish、アカウント依存書込、生産変更、GUI検討前（§0.3/7/11）。 |
 | `agent/on-demand/external-paid-check.md` | 新計費点、有料自動チェーン、配額／従量バックエンドの操作前（§1/17）。 |
 | `agent/on-demand/workspace-cleanup.md` | build成功後、タスク一時物生成・cleanup・残存一時物の最終報告前（§15）。 |
+| `agent/on-demand/mac-storage-governance.md` | macOS の大きな書き込み、ディスクと履歴の整理前（§15 補足）。 |
+| `agent/on-demand/release-artifact-cleanup.md` | 正式提審、公開確認とリリース生成物の整理前。 |
 | `agent/on-demand/git-and-collab.md` | commit/push/sync/upstream/tag、異常な作業状態、branch/worktree操作、個人情報、破壊的操作前（§3/10/16/18）。 |
 | `agent/on-demand/subagents.md` | 委派／子代理／並列agent開始前（§12）。 |
-| `agent/on-demand/core-fulltext.md` | core規則の曖昧さ、対照、編集時（前言、§0の0.3以外、§2/5/6/9、References）。全体監査は全7ファイル。 |
+| `agent/on-demand/core-fulltext.md` | core規則の曖昧さ、対照、編集時（前言、§0の0.3以外、§2/5/6/9、References）。全体監査は全9ファイル。 |
 
 同じsessionで読んだ同一版は再読不要。新しい操作が途中で現れたらE1を再確認し、対応ファイルを先に読む。読めない／途中で切れた出力を「読み込み済み」と扱わない。
 
@@ -41,7 +43,7 @@ last_reviewed: 2026-10-28
 
 ## 同期確認
 
-入口と7ファイルを**個別に**比較する。下は共通部分の長さをrepoから得る例（既存のローカル追加は別途確認する）：
+入口と9ファイルを**個別に**比較する。下は共通部分の長さをrepoから得る例（既存のローカル追加は別途確認する）：
 
 ```bash
 BYTES=$(wc -c < agent/AGENTS.md)
